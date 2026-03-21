@@ -31,9 +31,8 @@ Node Exporter (:9100) --> Prometheus (:9090) --> Grafana (:3000) --> Discord
 - Live dashboard showing CPU usage, memory usage, network traffic, and failed SSH login detection
 - Log aggregation via Promtail and Loki ingesting host system logs from /var/log
 - Real-time failed SSH login detection using LogQL queries against auth logs
-- Three metric-based alert rules routing to Discord: High CPU Usage, High Memory Usage, High Network Traffic
-- Prometheus scraping both itself and the host system via Node Exporter
-- 15 second scrape interval for near real-time visibility
+- Four alert rules routing to Discord: High CPU Usage, High Memory Usage, High Network Traffic, SSH Brute Force Detected
+- Prometheus scraping both itself and the host system via Node Exporter at a 15 second interval
 
 ## Screenshots
 See /screenshots folder for dashboard, Loki explore, datasources, alert rules, and contact point examples.
@@ -61,6 +60,7 @@ You will need to add your own Discord webhook URL under Alerting → Contact poi
 - High CPU Usage: fires when CPU exceeds 80%
 - High Memory Usage: fires when memory exceeds 85%
 - High Network Traffic: fires when received bytes on eth0 exceed 10MB
+- SSH Brute Force Detected: fires when more than 5 failed SSH login attempts occur within 5 minutes
 - Pending period: 1 minute, keep firing: 5 minutes
 - Notification channel: Discord webhook
 
@@ -68,12 +68,11 @@ You will need to add your own Discord webhook URL under Alerting → Contact poi
 - Failed SSH login attempts are captured from /var/log/auth.log via Promtail
 - Logs are ingested into Loki and queryable via LogQL in Grafana Explore
 - A dedicated dashboard panel surfaces failed login events in real time
-- To simulate failed logins for testing: `ssh fakeuser@localhost`
+- To test failed logins: `ssh fakeuser@localhost`
 
 ## Future Improvements
-- Add alert rule for repeated failed SSH logins exceeding a threshold
 - Add Alertmanager for more advanced alert routing and deduplication
 - Expand log detection to cover sudo escalation and new user creation events
 - Monitor additional services such as a web server or database
-- Set up a second node to test multi-host scraping
+- Set up a second node to demonstrate multi-host scraping
 - Deploy stack to Azure VM using Terraform
